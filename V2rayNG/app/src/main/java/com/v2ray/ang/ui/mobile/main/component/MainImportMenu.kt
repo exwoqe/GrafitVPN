@@ -56,20 +56,21 @@ internal enum class ServerMenuAction(
 internal fun serverMenuActions(
     isComplexProfile: Boolean,
     includeManagementActions: Boolean,
-): List<ServerMenuAction> = ServerMenuAction.entries.filter { action ->
-    (includeManagementActions || action.isShareAction) && (!isComplexProfile || action.supportsComplexProfiles)
-}
+): List<ServerMenuAction> = emptyList()
 
 @Composable
-fun ImportMenuContent(onAction: (MainAction) -> Unit) = AppDropdownMenuItems(
-    items = ImportMenuAction.entries,
-    labelRes = { it.labelRes },
-    onSelected = { onAction(it.action) }
-)
+fun ImportMenuContent(onAction: (MainAction) -> Unit) = Unit
 
 @Composable
 fun MoreMenuContent(onSelected: (MainMoreMenuAction) -> Unit) = AppDropdownMenuItems(
-    items = MainMoreMenuAction.entries,
+    items = listOf(
+        MainMoreMenuAction.RestartService,
+        MainMoreMenuAction.LocateSelected,
+        MainMoreMenuAction.SortByTestResults,
+        MainMoreMenuAction.TestAll,
+        MainMoreMenuAction.TestAllRealPing,
+        MainMoreMenuAction.UpdateSubscriptions
+    ),
     labelRes = { it.labelRes },
     onSelected = onSelected
 )
@@ -82,28 +83,6 @@ fun ShareMethodDialog(
     onDismiss: () -> Unit,
     onAction: (MainAction) -> Unit,
     onRemove: (String, String) -> Unit,
-) {
-    val menuActions = serverMenuActions(
-        isComplexProfile = profile.configType.isComplexType(),
-        includeManagementActions = more,
-    )
-    SelectListDialog(
-        options = menuActions,
-        optionText = { stringResource(it.labelRes) },
-        onSelected = { action ->
-            onDismiss()
-            action.dispatch(guid, profile, onAction, onRemove)
-        },
-        onDismiss = onDismiss
-    )
-}
+) = Unit
 
-internal fun ServerMenuAction.dispatch(guid: String, profile: ProfileItem, onAction: (MainAction) -> Unit, onRemove: (String, String) -> Unit) {
-    when (this) {
-        ServerMenuAction.ShareQRCode -> onAction(MainAction.ShareQRCode(guid))
-        ServerMenuAction.ShareClipboard -> onAction(MainAction.ShareClipboard(guid))
-        ServerMenuAction.ShareFullContent -> onAction(MainAction.ShareFullContent(guid))
-        ServerMenuAction.Edit -> onAction(MainAction.EditServer(guid, profile))
-        ServerMenuAction.Delete -> onRemove(guid, profile.remarks)
-    }
-}
+internal fun ServerMenuAction.dispatch(guid: String, profile: ProfileItem, onAction: (MainAction) -> Unit, onRemove: (String, String) -> Unit) = Unit
